@@ -13,6 +13,41 @@ Generate images and videos from Cursor or Claude Code, or call coding models fro
 
 [Get an API key](https://cliprelayai.com/relay) · [Live pricing](https://cliprelayai.com/pricing) · [Remote MCP setup guide](https://cliprelayai.com/docs/mcp) · [MCP configuration file](examples/mcp.example.json)
 
+## Example directory
+
+Start with the [Remote MCP configuration](examples/mcp.example.json) or choose an integration below. Run commands from this repository's root. **Generation is billable.** If a request times out, check your [request history](https://cliprelayai.com/relay?tab=requests) before submitting it again. Keep keys and signed download links private.
+
+| Template | Run or import |
+|---|---|
+| [Python · asynchronous video](examples/python/video_async_poll.py) | `python examples/python/video_async_poll.py --prompt "A sailboat at sunrise"` submits one 5-second Seedance 2.5 job at 480p and saves `video.mp4`. |
+| [Python · batch product images](examples/python/ecommerce_batch_images.py) | `python examples/python/ecommerce_batch_images.py "amber bottle" "blue mug"` saves one square Seedream 5.5 PNG per description in `packshots/`. Omitting descriptions runs two sample products. |
+| [Node.js · chat and image](examples/node/openai_chat_and_image.mjs) | With Node.js 22+ run `npm install openai`, then `node examples/node/openai_chat_and_image.mjs "blue mug"`. Two requests print a caption and save an image. |
+| [Next.js · server-side chat proxy](examples/nextjs/route.ts) | Copy to `app/api/cliprelay/route.ts` or `src/app/api/cliprelay/route.ts` in an App Router project. See the server setup below. |
+| [Claude Code · native Anthropic API](examples/claude-code/settings.example.json) | Merge the `env` entries into your private `~/.claude/settings.json`. Supply `ANTHROPIC_AUTH_TOKEN` locally and restart Claude Code. Keep `ANTHROPIC_BASE_URL` at `https://cliprelayai.com` without `/v1`. |
+| [Dify · OpenAPI tools](examples/dify/cliprelay-openapi-tool.yaml) | Paste the YAML into Tools → Custom → Create. Set API key authentication to Bearer and enter the raw key. Use `generateImage` or pass `submitVideo`'s `task_id` to `getVideo` until completed or failed. |
+| [n8n · text to video](examples/n8n/cliprelay-video-workflow.json) | Import from file. Bind the same Header Auth credential to **Submit** and **Poll** only. Set its name to `Authorization` and value to `Bearer sk-your-cliprelay-api-key`, replacing the placeholder privately. Edit the prompt in **Submit** and execute manually. |
+
+### Local scripts and recovery
+
+Set `CLIPRELAY_API_KEY` in the environment for Python and Node.js. For Python 3.10+ install the dependencies with `python -m pip install requests Pillow`.
+
+- Video polling stops after about 30 minutes. Resume with `python examples/python/video_async_poll.py --task-id TASK_ID --out recovered.mp4`. Use a new filename on a filesystem that supports hard links.
+- Batch generation skips completed files. If a `.pending` marker remains, check the corresponding request first. Recover an existing image as the matching PNG, or remove the marker if you intend to submit again.
+- n8n waits 15 seconds between checks, up to 120 checks. The final node returns the MP4 in binary field `data`. If interrupted, use the ID from **Submit** with the Python resume command.
+
+### Next.js server setup
+
+Set `CLIPRELAY_API_KEY` and a separate random `CLIPRELAY_PROXY_SECRET` of at least 32 characters in the server environment. Keep both out of client bundles. Start the app and call it from a trusted shell with the proxy secret available.
+
+```sh
+curl http://localhost:3000/api/cliprelay \
+  -H "Authorization: Bearer $CLIPRELAY_PROXY_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Write a caption for a blue mug."}'
+```
+
+The route returns a JSON object with a `text` field. Use HTTPS and enforce request size and rate limits at your gateway before exposing the route.
+
 ## Pricing at a glance
 
 ClipRelay rates checked December 6, 2026. All rates are in USD. Prices follow the order of the settings in each row. Input and output rates are per million tokens.

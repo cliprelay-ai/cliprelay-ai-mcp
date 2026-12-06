@@ -1,0 +1,216 @@
+{
+  "name": "ClipRelay AI | Text to video",
+  "nodes": [
+    {
+      "name": "Start",
+      "id": "637ad753-534b-44c3-91a8-d2db39383d00",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Submit",
+      "id": "637ad753-534b-44c3-91a8-d2db39383d01",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://cliprelayai.com/v1/video/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"seedance-2.5\",\n  \"prompt\": \"Slow orbit around a ceramic vase in warm sunlight.\",\n  \"duration\": 5,\n  \"resolution\": \"480p\",\n  \"aspect_ratio\": \"16:9\"\n}",
+        "options": {
+          "timeout": 180000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wait",
+      "id": "637ad753-534b-44c3-91a8-d2db39383d02",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      }
+    },
+    {
+      "name": "Poll",
+      "id": "637ad753-534b-44c3-91a8-d2db39383d03",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "url": "=https://cliprelayai.com/v1/video/generations/{{ encodeURIComponent($('Submit').first().json.task_id) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Check status",
+      "id": "637ad753-534b-44c3-91a8-d2db39383d04",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const job = $input.first().json;\nif (job.status === 'completed') {\n  const url = job.video_url || job.url;\n  if (!url?.startsWith('https://cliprelayai.com/v1/videos/')) throw new Error('Unexpected media URL');\n  return [{ json: { status: job.status, video_url: url } }];\n}\nif (!['in_progress', 'pending', 'queued'].includes(job.status)) throw new Error('Video task stopped: ' + job.status);\nif ($runIndex >= 119) throw new Error('Polling limit reached. Resume using task_id from Submit.');\nreturn $input.all();"
+      }
+    },
+    {
+      "name": "Completed",
+      "id": "637ad753-534b-44c3-91a8-d2db39383d05",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.status }}",
+              "operation": "equal",
+              "value2": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Download MP4",
+      "id": "637ad753-534b-44c3-91a8-d2db39383d06",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -100
+      ],
+      "parameters": {
+        "url": "={{ $json.video_url }}",
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Submit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll": {
+      "main": [
+        [
+          {
+            "node": "Check status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check status": {
+      "main": [
+        [
+          {
+            "node": "Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Completed": {
+      "main": [
+        [
+          {
+            "node": "Download MP4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://cliprelayai.com",
+    "ANTHROPIC_AUTH_TOKEN": "sk-your-cliprelay-api-key",
+    "ANTHROPIC_MODEL": "claude-sonnet-5-5"
+  }
+}

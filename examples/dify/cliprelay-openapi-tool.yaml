@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: ClipRelay AI media tools
+  version: 1.0.0
+servers:
+  - url: https://cliprelayai.com
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - bearerAuth: []
+paths:
+  /v1/images/generations:
+    post:
+      operationId: generateImage
+      summary: Generate one paid product image. Do not retry automatically.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model, prompt, resolution, size]
+              properties:
+                model: {type: string, enum: [seedream-5.5], default: seedream-5.5}
+                prompt: {type: string, description: Product and scene}
+                resolution: {type: string, enum: [1K], default: 1K}
+                size: {type: string, enum: ['1:1'], default: '1:1'}
+      responses:
+        '200':
+          description: data[0] contains url or b64_json.
+  /v1/video/generations:
+    post:
+      operationId: submitVideo
+      summary: Submit one paid video job. Save task_id and never resubmit to poll.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model, prompt, duration, resolution, aspect_ratio]
+              properties:
+                model: {type: string, enum: [seedance-2.5], default: seedance-2.5}
+                prompt: {type: string, description: Scene and motion}
+                duration: {type: integer, default: 5, description: Clip length in seconds}
+                resolution: {type: string, enum: [480p], default: 480p}
+                aspect_ratio: {type: string, default: '16:9'}
+      responses:
+        '200':
+          description: Submitted job with task_id and status.
+  /v1/video/generations/{task_id}:
+    get:
+      operationId: getVideo
+      summary: Check a submitted video. Wait 15 seconds between checks.
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema: {type: string}
+          description: Identifier returned by submitVideo
+      responses:
+        '200':
+          description: status is in_progress, failed or completed. Read video_url when completed.
