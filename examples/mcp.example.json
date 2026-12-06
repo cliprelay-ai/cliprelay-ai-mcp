@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "cliprelay-ai": {
+      "url": "https://cliprelayai.com/mcp",
+      "headers": {
+        "Authorization": "Bearer sk-your-cliprelay-api-key"
+      }
+    }
+  }
+}
