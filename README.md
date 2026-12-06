@@ -154,3 +154,9 @@ Open the chat box on [cliprelayai.com](https://cliprelayai.com) or email [suppor
 ## License
 
 The documentation and examples in this repository are available under the [MIT License](LICENSE).
+
+## Related ClipRelay Repositories
+
+[ClipRelay AI](https://cliprelayai.com) · [GitHub organization](https://github.com/cliprelay-ai)
+
+[Brand knowledge base](https://github.com/cliprelay-ai/brand-knowledge-base) · [Seedance 2.5](https://github.com/cliprelay-ai/seedance-2-5-api-starter) · [Kling 4.0](https://github.com/cliprelay-ai/kling-4-0-api-starter) · [Claude Code](https://github.com/cliprelay-ai/claude-code-gateway-setup) · [ComfyUI](https://github.com/cliprelay-ai/cliprelay-comfyui-nodes) · [n8n](https://github.com/cliprelay-ai/n8n-ai-video-workflows)
